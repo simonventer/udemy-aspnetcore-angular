@@ -1,17 +1,25 @@
 import { Movie } from "./movie.model";
 import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Injectable, signal } from '@angular/core';
+
+const moviesUrl = '/api/movies';
 
 @Injectable({ providedIn: 'root' })
+
 export class Repository {
 
-	public movie?: Movie;
+	// A signal, not a plain property. This app has no zone.js, so Angular only
+	// re-renders when a signal it reads is set.
+	public readonly movie = signal<Movie | undefined>(undefined);
 
-	constructor(http: HttpClient) {
-		http
-			.get<Movie>('/api/SampleData/GetMovie')
+	constructor(private http: HttpClient) {
+		this.getMovie(3);
+	}
+
+	getMovie(id: number) {
+		this.http.get<Movie>(moviesUrl + '/' + id)
 			.subscribe({
-				next: result => this.movie = result,
+				next: result => this.movie.set(result),
 				error: error => console.error(error)
 			});
 	}

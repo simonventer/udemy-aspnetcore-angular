@@ -12,7 +12,7 @@ import { Movie } from './models/movie.model';
 export class App {
   protected readonly title = signal('Web Development with ASP.NET Core and Angular');
   constructor(private repo: Repository) {}
-  get movie():Movie | undefined {
-    return this.repo.movie;
+  get movie(): Movie | undefined {
+    return this.repo.movie();
   }
 }
