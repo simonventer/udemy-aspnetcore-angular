@@ -1,0 +1,23 @@
+# .NET
+bin/
+obj/
+*.user
+*.suo
+
+# ASP.NET Core publish output
+publish/
+Server/wwwroot/
+
+# Node / Angular
+node_modules/
+dist/
+.angular/
+
+# Editors
+.vs/
+.vscode/
+.idea/
+
+# OS
+Thumbs.db
+.DS_Store
