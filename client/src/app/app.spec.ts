@@ -26,7 +26,7 @@ describe('App', () => {
     );
   });
 
-  it('should show a placeholder row until the movie arrives', async () => {
+  it('should show a placeholder row until the movies arrive', async () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
 
@@ -34,23 +34,30 @@ describe('App', () => {
     expect(compiled.querySelector('tbody [aria-busy="true"]')).toBeTruthy();
   });
 
-  it('should render the movie row once the request completes', async () => {
+  it('should render one row per movie', async () => {
     const fixture = TestBed.createComponent(App);
     const http = TestBed.inject(HttpTestingController);
 
-    http.expectOne('/api/movies/3').flush({
-      movieId: 3,
-      name: 'Team America',
-      category: 'Comedy',
-      description: 'Broadway actor Gary Johnston is recruited',
-      price: 19.5,
-    });
+    http.expectOne((r) => r.url.startsWith('/api/movies')).flush([
+      { movieId: 1, name: 'Wedding Crashers', category: 'Comedy', price: 14.5 },
+      { movieId: 3, name: 'Team America', category: 'Comedy', price: 19.5 },
+    ]);
     await fixture.whenStable();
 
     const compiled = fixture.nativeElement as HTMLElement;
-    const cells = Array.from(compiled.querySelectorAll('tbody td')).map((c) => c.textContent?.trim());
-    expect(cells).toContain('Team America');
-    expect(cells).toContain('$19.50');
+    expect(compiled.querySelectorAll('tbody tr')).toHaveLength(2);
+    expect(compiled.querySelector('tbody')?.textContent).toContain('Team America');
     expect(compiled.querySelector('tbody [aria-busy="true"]')).toBeNull();
+  });
+
+  it('should say so when the catalogue is empty', async () => {
+    const fixture = TestBed.createComponent(App);
+    const http = TestBed.inject(HttpTestingController);
+
+    http.expectOne((r) => r.url.startsWith('/api/movies')).flush([]);
+    await fixture.whenStable();
+
+    const compiled = fixture.nativeElement as HTMLElement;
+    expect(compiled.querySelector('tbody')?.textContent).toContain('No movies found.');
   });
 });

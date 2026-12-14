@@ -44,5 +44,45 @@ namespace DVDMovie.Server.Controllers
             }
             return result;
     	}
+
+        [HttpGet]
+        // Nullable, so they stay optional. A non-nullable string parameter is
+        // treated as required and a missing one is a 400.
+        public IEnumerable<Movie> GetMovies(string? category, string? search, bool related = false)
+        {
+            IQueryable<Movie> query = context.Movies;
+            if (!string.IsNullOrEmpty(category))
+            {
+                string catLower = category.ToLower();
+                query = query.Where(m => m.Category.ToLower().Contains(catLower));
+            }
+            if (!string.IsNullOrEmpty(search))
+            {
+                string searchLower = search.ToLower();
+                query = query.Where(m => m.Name.ToLower().Contains(searchLower) || m.Description.ToLower().Contains(searchLower));
+            }
+            
+            if (related)
+            {
+                query = query.Include(m => m.Studio).Include(m => m.Ratings);
+                List<Movie> data = query.ToList();
+                data.ForEach(m =>
+                {
+                    if (m.Studio != null)
+                    {
+                        m.Studio.Movies = null;
+                    }
+                    if (m.Ratings != null)
+                    {
+                        m.Ratings.ForEach(r => r.Movie = null);
+                    }
+                });
+                return data;
+            }
+            else
+            {
+                return query;
+            }
+        }
     }
 }

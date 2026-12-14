@@ -18,4 +18,8 @@ export class App {
   get movie(): Movie | undefined {
     return this.repo.movie();
   }
+  
+  get movies(): Movie[] | undefined {
+    return this.repo.movies();
+  }
 }
