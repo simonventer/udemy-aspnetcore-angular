@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using DVDMovie.Server.Models;
+using DVDMovie.Server.Controllers.BindingTargets;
 
 namespace DVDMovie.Server.Controllers
 {
@@ -61,7 +62,7 @@ namespace DVDMovie.Server.Controllers
                 string searchLower = search.ToLower();
                 query = query.Where(m => m.Name.ToLower().Contains(searchLower) || m.Description.ToLower().Contains(searchLower));
             }
-            
+
             if (related)
             {
                 query = query.Include(m => m.Studio).Include(m => m.Ratings);
@@ -82,6 +83,26 @@ namespace DVDMovie.Server.Controllers
             else
             {
                 return query;
+            }
+        }
+
+        [HttpPost]
+        public IActionResult CreateMovie([FromBody] MovieData mdata)
+        {
+            if (ModelState.IsValid)
+            {
+                Movie m = mdata.Movie;
+                if (m.Studio != null && m.Studio.StudioId != 0)
+                {
+                    context.Attach(m.Studio);
+                }
+                context.Add(m);
+                context.SaveChanges();
+                return Ok(m.MovieId);
+            }
+            else
+            {
+                return BadRequest(ModelState);
             }
         }
     }

@@ -2,23 +2,25 @@ import { Movie } from "./movie.model";
 import { HttpClient } from '@angular/common/http';
 import { Injectable, signal } from '@angular/core';
 import { Filter } from './configClasses.repository';
+import { Studio } from './studio.model';
 
 const moviesUrl = '/api/movies';
+const studiosUrl = '/api/studios';
 
 @Injectable({ providedIn: 'root' })
-
 export class Repository {
 
-	// A signal, not a plain property. This app has no zone.js, so Angular only
+	// Signals, not plain properties. This app has no zone.js, so Angular only
 	// re-renders when a signal it reads is set.
 	public readonly movie = signal<Movie | undefined>(undefined);
 	public readonly movies = signal<Movie[] | undefined>(undefined);
-	private filterObject = new Filter(); 
+	public readonly studios = signal<Studio[] | undefined>(undefined);
+	private filterObject = new Filter();
 
 	constructor(private http: HttpClient) {
-		this.filter.category = "drama";
+		//this.filter.category = "drama";
 		this.filter.related = true;
-		this.getMovies(true);
+		this.getMovies();
 	}
 
 	getMovie(id: number) {
@@ -29,19 +31,62 @@ export class Repository {
 			});
 	}
 
-	getMovies(related = false) {
+	getMovies(related = this.filter.related ?? false) {
 		// Always start with ?related, so every filter below can safely append &.
 		let url = `${moviesUrl}?related=${related}`;
-		if (this.filter.category){
+		if (this.filter.category) {
 			url += `&category=${this.filter.category}`;
 		}
-		if (this.filter.search){
+		if (this.filter.search) {
 			url += `&search=${this.filter.search}`;
 		}
 
 		this.http.get<Movie[]>(url)
 			.subscribe({
 				next: result => this.movies.set(result),
+				error: error => console.error(error)
+			});
+	}
+
+	getStudios() {
+		this.http.get<Studio[]>(studiosUrl)
+			.subscribe({
+				next: result => this.studios.set(result),
+				error: error => console.error(error)
+			});
+	}
+
+	createMovie(mov: Movie) {
+		// MovieData binds a key called studio, and it wants the id, not the object.
+		let data = {
+			image: mov.image,
+			name: mov.name,
+			category: mov.category,
+			description: mov.description,
+			price: mov.price,
+			studio: mov.studio ? mov.studio.studioId : 0
+		};
+		this.http.post<number>(moviesUrl, data)
+			.subscribe({
+				next: () => this.getMovies(),
+				error: error => console.error(error)
+			});
+	}
+
+	createMovieAndStudio(mov: Movie, stu: Studio) {
+		let data = {
+			name: stu.name,
+			city: stu.city,
+			state: stu.state
+		};
+		// The movie needs the new studio's id, so it waits for the studio to save.
+		this.http.post<number>(studiosUrl, data)
+			.subscribe({
+				next: result => {
+					stu.studioId = result;
+					mov.studio = stu;
+					this.createMovie(mov);
+				},
 				error: error => console.error(error)
 			});
 	}

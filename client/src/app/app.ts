@@ -3,6 +3,7 @@ import { Component, signal } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { Repository } from './models/repository';
 import { Movie } from './models/movie.model';
+import { Studio } from './models/studio.model';
 
 @Component({
   imports: [RouterOutlet, CurrencyPipe],
@@ -21,5 +22,20 @@ export class App {
   
   get movies(): Movie[] | undefined {
     return this.repo.movies();
+  }
+
+  createMovie() {
+    // movies is a signal, so it has to be called before it can be indexed.
+    const studio = this.repo.movies()?.[0]?.studio;
+    this.repo.createMovie(new Movie(0, "bit.ly/2D8C6ha", "X-Men Final Chapter",
+    "Drama", "After the re-emergence of the world's first mutant, " +
+    "the world-destroyer Apocalypse, the X-Men must unite to defeat his " +
+    "extinction level plan.", 49.99, studio));
+  }
+  createMovieAndStudio() {
+    let s = new Studio(0, "SkyTaylor Films", "Brooklyn", "NY");
+    let m = new Movie(0, "bit.ly/2D7Vtqo", "Chef", "Romance",
+      "A head chef quits his restaurant job and buys a food truck", 100, s);
+    this.repo.createMovieAndStudio(m, s);
   }
 }
