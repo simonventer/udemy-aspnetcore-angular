@@ -16,9 +16,9 @@ namespace DVDMovie.Server.Controllers
         [HttpGet("{id}")]                   	
     	public Movie GetMovie(long id)
     	{
-            System.Threading.Thread.Sleep(5000); // Simulate a delay for testing purposes
+            //System.Threading.Thread.Sleep(5000); // Simulate a delay for testing purposes
         	Movie result = context.Movies
-                .Include(m => m.Studio)
+                .Include(m => m.Studio).ThenInclude(s => s.Movies)
                 .Include(m => m.Ratings)
                 .FirstOrDefault(p => p.MovieId == id);
 
@@ -26,13 +26,19 @@ namespace DVDMovie.Server.Controllers
             {
                 if (result.Studio != null)
                 {
-                    result.Studio.Movies = null; // Prevent circular reference
+                    result.Studio.Movies = result.Studio.Movies.Select(s => new Movie {
+                        MovieId = s.MovieId,
+                        Name = s.Name,
+                        Category = s.Category,
+                        Description = s.Description,
+                        Price = s.Price
+                    }); 
                 }
                 if (result.Ratings != null)
                 {
                     foreach (Rating rating in result.Ratings)
                     {
-                        rating.Movie = null; // Prevent circular reference
+                        rating.Movie = null;
                     }
                 }
             }
