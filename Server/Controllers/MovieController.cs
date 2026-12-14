@@ -105,5 +105,26 @@ namespace DVDMovie.Server.Controllers
                 return BadRequest(ModelState);
             }
         }
+
+        [HttpPut("{id}")]
+        public IActionResult ReplaceMovie(int id, [FromBody] MovieData mdata)
+        {
+            if (ModelState.IsValid)
+            {
+                Movie m = mdata.Movie;
+                m.MovieId = id;
+                if (m.Studio != null && m.Studio.StudioId != 0)
+                {
+                    context.Attach(m.Studio);
+                }
+                context.Update(m);
+                context.SaveChanges();
+                return Ok();
+            }
+            else
+            {
+                return BadRequest(ModelState);
+            }
+        }
     }
 }

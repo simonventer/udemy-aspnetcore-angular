@@ -73,6 +73,36 @@ export class Repository {
 			});
 	}
 
+	replaceMovie(mov: Movie) {
+		// MovieData binds a key called studio, and it wants the id, not the object.
+		let data = {
+			image: mov.image,
+			name: mov.name,
+			category: mov.category,
+			description: mov.description,
+			price: mov.price,
+			studio: mov.studio ? mov.studio.studioId : 0
+		};
+		this.http.put<number>(`${moviesUrl}/${mov.movieId}`, data)
+			.subscribe({
+				next: () => this.getMovies(),
+				error: error => console.error(error)
+			});
+	}
+
+	replaceStudio(stu: Studio) {
+		let data = {
+			name: stu.name,
+			city: stu.city,
+			state: stu.state
+		};
+		this.http.put<number>(`${studiosUrl}/${stu.studioId}`, data)
+			.subscribe({
+				next: () => this.getMovies(),
+				error: error => console.error(error)
+			});
+	}
+
 	createMovieAndStudio(mov: Movie, stu: Studio) {
 		let data = {
 			name: stu.name,

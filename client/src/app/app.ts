@@ -38,4 +38,20 @@ export class App {
       "A head chef quits his restaurant job and buys a food truck", 100, s);
     this.repo.createMovieAndStudio(m, s);
   }
+
+  replaceMovie() {
+    // movies is a signal, so it has to be called before it can be indexed.
+    const m = this.repo.movies()?.[0];
+    if (!m) {
+      return;
+    }
+    m.name = "Modified Movie";
+    m.category = "Modified Category";
+    this.repo.replaceMovie(m);
+  }
+
+  replaceStudio() {
+    let s = new Studio(3, "Modified Studio", "New York", "NY");
+    this.repo.replaceStudio(s);
+  }
 }
