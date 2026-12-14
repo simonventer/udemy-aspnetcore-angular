@@ -238,22 +238,22 @@
       <p>Congratulations! Your app is running. 🎉</p>
     </div>
     <div class="divider" role="separator" aria-label="Divider"></div>
-    <table class="table table-striped table-sm">
-      <tr>
-        <th>Name</th>
-        <td>{{ movie?.name ?? 'Loading Data...' }}</td>
+    <table class="w-full text-sm text-left">
+      <tr class="odd:bg-black/5">
+        <th class="px-3 py-1 font-semibold">Name</th>
+        <td class="px-3 py-1">{{ movie?.name ?? 'Loading Data...' }}</td>
       </tr>
-      <tr>
-        <th>Category</th>
-        <td>{{ movie?.category ?? 'Loading Data...' }}</td>
+      <tr class="odd:bg-black/5">
+        <th class="px-3 py-1 font-semibold">Category</th>
+        <td class="px-3 py-1">{{ movie?.category ?? 'Loading Data...' }}</td>
       </tr>
-      <tr>
-        <th>Description</th>
-        <td>{{ movie?.description ?? 'Loading Data...' }}</td>
+      <tr class="odd:bg-black/5">
+        <th class="px-3 py-1 font-semibold">Description</th>
+        <td class="px-3 py-1">{{ movie?.description ?? 'Loading Data...' }}</td>
       </tr>
-      <tr>
-        <th>Price</th>
-        <td>{{ movie?.price ?? 'Loading Data...' }}</td>
+      <tr class="odd:bg-black/5">
+        <th class="px-3 py-1 font-semibold">Price</th>
+        <td class="px-3 py-1">{{ movie?.price ?? 'Loading Data...' }}</td>
       </tr>
     </table>
   </div>
