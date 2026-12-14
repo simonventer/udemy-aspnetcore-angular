@@ -15,7 +15,7 @@ partial class DataContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261214124640_AddMovieImage";
+    public override string LastMigrationId => "20261214143037_OptionalMovieStudio";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -53,7 +53,7 @@ partial class DataContextModelSnapshot : ModelSnapshot
                 b.Property<decimal>("Price")
                     .HasColumnType("numeric");
 
-                b.Property<long>("StudioId")
+                b.Property<long?>("StudioId")
                     .HasColumnType("bigint");
 
                 b.HasKey("MovieId");
@@ -113,9 +113,7 @@ partial class DataContextModelSnapshot : ModelSnapshot
             {
                 b.HasOne("DVDMovie.Server.Models.Studio", "Studio")
                     .WithMany("Movies")
-                    .HasForeignKey("StudioId")
-                    .OnDelete(DeleteBehavior.Cascade)
-                    .IsRequired();
+                    .HasForeignKey("StudioId");
 
                 b.Navigation("Studio");
             });

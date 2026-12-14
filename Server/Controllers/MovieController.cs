@@ -1,4 +1,8 @@
 using Microsoft.AspNetCore.Mvc;
+// The course uses Microsoft.AspNetCore.JsonPatch, which is the Newtonsoft one and
+// would pull Newtonsoft into the whole pipeline. This is the System.Text.Json
+// version, so the rest of the app keeps serialising the way it already does.
+using Microsoft.AspNetCore.JsonPatch.SystemTextJson;
 using Microsoft.EntityFrameworkCore;
 using DVDMovie.Server.Models;
 using DVDMovie.Server.Controllers.BindingTargets;
@@ -120,6 +124,45 @@ namespace DVDMovie.Server.Controllers
                 context.Update(m);
                 context.SaveChanges();
                 return Ok();
+            }
+            else
+            {
+                return BadRequest(ModelState);
+            }
+        }
+
+        [HttpPatch("{id}")]
+        public IActionResult UpdateMovie(long id,
+            [FromBody]JsonPatchDocument<MovieData> patch)
+        {
+            // The course uses First, which throws and returns 500 when the id is
+            // not there. A caller asking for a row that does not exist gets 404.
+            Movie? movie = context.Movies
+            .Include(m => m.Studio)
+            .FirstOrDefault(m => m.MovieId == id);
+            if (movie == null)
+            {
+                return NotFound();
+            }
+            MovieData mdata = new MovieData { Movie = movie };
+            // The ModelState overload of ApplyTo belongs to the Newtonsoft package.
+            // This version reports each failure through a callback, so the errors
+            // are copied into ModelState by hand.
+            patch.ApplyTo(mdata, error => ModelState.AddModelError(
+                error.Operation?.path ?? string.Empty, error.ErrorMessage));
+            if (ModelState.IsValid && TryValidateModel(mdata))
+            {
+                if (movie.Studio != null && movie.Studio.StudioId != 0)
+                {
+                    context.Attach(movie.Studio);
+                }
+                context.SaveChanges();
+                // The course returns the movie itself. EF has filled in
+                // Studio.Movies by then, so serialising it loops and throws.
+                // The other endpoints null the back-reference, but these entities
+                // are still tracked and nulling a navigation orphans rows. Return
+                // the id instead, the same as CreateMovie does.
+                return Ok(movie.MovieId);
             }
             else
             {

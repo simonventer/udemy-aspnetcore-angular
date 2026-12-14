@@ -103,6 +103,24 @@ export class Repository {
 			});
 	}
 
+	updateMovie(id: number, changes: Map<string, any>) {
+		let patch = [] as { op: string, path: string, value: any }[];
+		changes.forEach((value, key) => {
+			// RFC 6902 paths are slash separated and start at the root.
+			const path = key.startsWith('/') ? key : `/${key}`;
+			patch.push({ op: 'replace', path: path, value: value });
+		});
+		// The patch input formatter only accepts this media type. Angular would
+		// otherwise send application/json and the request comes back 415.
+		this.http.patch(`${moviesUrl}/${id}`, patch, {
+			headers: { 'Content-Type': 'application/json-patch+json' }
+		})
+			.subscribe({
+				next: () => this.getMovies(),
+				error: error => console.error(error)
+			});
+	}
+
 	createMovieAndStudio(mov: Movie, stu: Studio) {
 		let data = {
 			name: stu.name,

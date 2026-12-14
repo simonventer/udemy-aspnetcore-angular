@@ -8,7 +8,9 @@ namespace DVDMovie.Server.Models{
         public string Description {get; set;}
         public decimal Price {get; set;}
 
-        public Studio Studio {get; set;}
+        // Nullable on purpose. When this was a required relationship, setting it
+        // to null through PATCH made the movie an orphan, and EF deletes orphans.
+        public Studio? Studio {get; set;}
         public List<Rating> Ratings {get; set;}
     }
 }
