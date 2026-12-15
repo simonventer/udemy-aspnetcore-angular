@@ -17,4 +17,13 @@ export class MovieTableComponent {
     get movies(): Movie[] | undefined {
         return this.repo.movies();
     }
+
+    // movieId is optional on Movie, so a row built client side can arrive
+    // without one. Nothing to fetch in that case.
+    selectMovie(id: number | undefined): void {
+        if (id === undefined) {
+            return;
+        }
+        this.repo.getMovie(id);
+    }
 }
