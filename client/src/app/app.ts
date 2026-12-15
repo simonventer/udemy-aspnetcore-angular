@@ -1,12 +1,15 @@
-import { CurrencyPipe } from '@angular/common';
 import { Component, signal } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { Repository } from './models/repository';
 import { Movie } from './models/movie.model';
 import { Studio } from './models/studio.model';
+import { CategoryFilterComponent } from './structure/categoryFilter.component';
+import { MovieTableComponent } from './structure/movieTable.component';
 
 @Component({
-  imports: [RouterOutlet, CurrencyPipe],
+  // Standalone components are not global. A child used in app.html has to be
+  // listed here, or its tag is just an unknown element.
+  imports: [RouterOutlet, CategoryFilterComponent, MovieTableComponent],
   selector: 'app-root',
   styleUrl: './app.css',
   templateUrl: './app.html',
