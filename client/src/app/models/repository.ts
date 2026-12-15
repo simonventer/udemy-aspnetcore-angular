@@ -121,6 +121,25 @@ export class Repository {
 			});
 	}
 
+	deleteMovie(id: number) {
+		this.http.delete(`${moviesUrl}/${id}`)
+			.subscribe({
+				next: () => this.getMovies(),
+				error: error => console.error(error)
+			});
+	}
+
+	deleteStudio(id: number) {
+		this.http.delete(`${studiosUrl}/${id}`)
+			.subscribe({
+				next: () => {
+					this.getMovies();
+					this.getStudios();
+				},
+				error: error => console.error(error)
+			});
+	}
+
 	createMovieAndStudio(mov: Movie, stu: Studio) {
 		let data = {
 			name: stu.name,
