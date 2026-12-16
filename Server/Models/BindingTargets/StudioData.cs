@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
 using DVDMovie.Server.Models;
 
-namespace DVDMovie.Server.Controllers.BindingTargets
+namespace DVDMovie.Server.Models.BindingTargets
 {
     public class StudioData
     {

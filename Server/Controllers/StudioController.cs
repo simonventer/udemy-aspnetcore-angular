@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using DVDMovie.Server.Models;
-using DVDMovie.Server.Controllers.BindingTargets;
+using DVDMovie.Server.Models.BindingTargets;
 using System.Collections.Generic;
 
 namespace DVDMovie.Server.Controllers

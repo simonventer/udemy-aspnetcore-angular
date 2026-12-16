@@ -1,5 +1,6 @@
 using System.Text.Json;
 using DVDMovie.Server.Models;
+using DVDMovie.Server.Models.BindingTargets;
 using Microsoft.AspNetCore.Mvc;
 
 namespace DVDMovie.Server.Controllers
@@ -26,6 +27,18 @@ namespace DVDMovie.Server.Controllers
         public void StoreCart([FromBody] MovieSelection[] movies)
         {
             HttpContext.Session.SetString("cart", JsonSerializer.Serialize(movies, JsonOptions));
+        }
+
+        [HttpGet("checkout")]
+        public IActionResult GetCheckout()
+        {
+            return Content(HttpContext.Session.GetString("checkout") ?? "null", "application/json");
+        }
+
+        [HttpPost("checkout")]
+        public void StoreCheckout([FromBody] CheckoutState data)
+        {
+            HttpContext.Session.SetString("checkout", JsonSerializer.Serialize(data, JsonOptions));
         }
     }
 }
