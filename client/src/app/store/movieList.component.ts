@@ -2,11 +2,12 @@ import { CurrencyPipe } from '@angular/common';
 import { Component } from '@angular/core';
 import { Repository } from '../models/repository';
 import { Movie } from '../models/movie.model';
+import { RatingsComponent } from './ratings.component';
 
 @Component({
     selector: 'store-movie-list',
     templateUrl: 'movieList.component.html',
-    imports: [CurrencyPipe]
+    imports: [CurrencyPipe, RatingsComponent]
 })
 
 export class MovieListComponent {

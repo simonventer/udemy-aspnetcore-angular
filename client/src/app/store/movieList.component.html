@@ -13,9 +13,12 @@
             width="70"
             class="h-auto w-[70px] shrink-0 rounded"
           />
-          <h4 class="min-w-0 flex-1 text-lg font-semibold text-slate-900 dark:text-white">
-            {{ movie.name }}
-          </h4>
+          <div class="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1">
+            <h4 class="text-lg font-semibold text-slate-900 dark:text-white">
+              {{ movie.name }}
+            </h4>
+            <store-ratings [ratings]="movie.ratings"></store-ratings>
+          </div>
           <span
             class="shrink-0 rounded-full bg-blue-500 px-3 py-1 text-sm font-bold tabular-nums text-white"
           >
