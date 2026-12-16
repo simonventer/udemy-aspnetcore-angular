@@ -4,13 +4,12 @@ import { Repository } from './models/repository';
 import { Movie } from './models/movie.model';
 import { Studio } from './models/studio.model';
 import { CategoryFilterComponent } from './structure/categoryFilter.component';
-import { MovieDetailComponent } from './structure/movieDetail.component';
-import { MovieTableComponent } from './structure/movieTable.component';
 
 @Component({
   // Standalone components are not global. A child used in app.html has to be
-  // listed here, or its tag is just an unknown element.
-  imports: [RouterOutlet, CategoryFilterComponent, MovieTableComponent, MovieDetailComponent],
+  // listed here, or its tag is just an unknown element. The table and the
+  // detail view are reached through the router now, so they are not listed.
+  imports: [RouterOutlet, CategoryFilterComponent],
   selector: 'app-root',
   styleUrl: './app.css',
   templateUrl: './app.html',
