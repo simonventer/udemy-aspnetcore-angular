@@ -1,1 +1,130 @@
-<h4 class="p-4 text-center text-slate-500 dark:text-slate-400">Movie admin coming soon</h4>
+@if (editing(); as buffer) {
+  <!-- The editor replaces the table rather than opening inside a row. The
+       course puts an ng-template full of <td> next to the table, which is not
+       a place a browser will keep them. -->
+  <form
+    novalidate
+    #editorForm="ngForm"
+    class="rounded-xl bg-white p-6 shadow-sm ring-1 ring-slate-900/5 dark:bg-slate-900 dark:ring-white/10"
+  >
+    <h3 class="mb-5 text-lg font-semibold text-slate-900 dark:text-white">
+      {{ buffer.movieId === undefined ? 'New movie' : 'Editing movie ' + buffer.movieId }}
+    </h3>
+
+    <admin-movie-editor [movie]="buffer" />
+
+    <div class="mt-6 flex justify-end gap-3">
+      <button
+        type="button"
+        class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+        (click)="cancel()"
+      >
+        Cancel
+      </button>
+      <button
+        type="button"
+        class="rounded-lg bg-sky-700 px-4 py-2 text-sm font-semibold text-white hover:bg-sky-800 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-600 dark:disabled:bg-slate-700 dark:disabled:text-slate-400"
+        [disabled]="editorForm.invalid"
+        (click)="save()"
+      >
+        Save
+      </button>
+    </div>
+  </form>
+} @else {
+  @if (movies; as list) {
+    <div class="flex flex-col gap-4">
+      <div
+        class="overflow-x-auto rounded-xl bg-white shadow-sm ring-1 ring-slate-900/5 dark:bg-slate-900 dark:ring-white/10"
+      >
+        <table class="w-full text-sm">
+          <thead class="border-b border-slate-200 dark:border-slate-800">
+            <tr class="text-left text-slate-500 dark:text-slate-400">
+              <th class="px-4 py-3 font-semibold">ID</th>
+              <th class="px-4 py-3 font-semibold">Name</th>
+              <th class="px-4 py-3 font-semibold">Category</th>
+              <th class="px-4 py-3 font-semibold">Studio</th>
+              <th class="px-4 py-3 text-right font-semibold">Price</th>
+              <th class="px-4 py-3"><span class="sr-only">Actions</span></th>
+            </tr>
+          </thead>
+
+          <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+            @for (movie of list; track movie.movieId) {
+              <tr>
+                <td class="px-4 py-3 tabular-nums text-slate-500 dark:text-slate-400">
+                  {{ movie.movieId }}
+                </td>
+                <td class="px-4 py-3 font-medium text-slate-900 dark:text-white">
+                  {{ movie.name }}
+                </td>
+                <td class="px-4 py-3 capitalize text-slate-700 dark:text-slate-300">
+                  {{ movie.category }}
+                </td>
+                <td class="px-4 py-3 text-slate-700 dark:text-slate-300">
+                  {{ movie.studio?.name ?? '(None)' }}
+                </td>
+                <td class="px-4 py-3 text-right tabular-nums text-slate-700 dark:text-slate-300">
+                  {{ movie.price | currency: 'USD' }}
+                </td>
+                <td class="px-4 py-3">
+                  <div class="flex justify-end gap-2">
+                    @if (confirming() === movie.movieId) {
+                      <span class="self-center text-sm text-slate-600 dark:text-slate-400">
+                        Delete this?
+                      </span>
+                      <button
+                        class="rounded-lg bg-red-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-red-700"
+                        (click)="deleteMovie(movie.movieId!)"
+                      >
+                        Yes, delete
+                      </button>
+                      <button
+                        class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-semibold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+                        (click)="cancelDelete()"
+                      >
+                        Keep
+                      </button>
+                    } @else {
+                      <button
+                        class="rounded-lg bg-sky-700 px-3 py-1.5 text-sm font-semibold text-white hover:bg-sky-800"
+                        (click)="editMovie(movie)"
+                      >
+                        Edit
+                      </button>
+                      <button
+                        class="rounded-lg border border-red-600 px-3 py-1.5 text-sm font-semibold text-red-600 hover:bg-red-50 dark:hover:bg-slate-800"
+                        (click)="askDelete(movie.movieId!)"
+                      >
+                        Delete
+                      </button>
+                    }
+                  </div>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="6" class="px-4 py-8 text-center text-slate-500 dark:text-slate-400">
+                  There are no movies
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <div class="flex justify-center">
+        <button
+          class="rounded-lg bg-sky-700 px-4 py-2 text-sm font-semibold text-white hover:bg-sky-800"
+          (click)="createMovie()"
+        >
+          Create a movie
+        </button>
+      </div>
+    </div>
+  } @else {
+    <h4 class="p-4 text-center text-slate-500 dark:text-slate-400" aria-busy="true">
+      Waiting for data...
+    </h4>
+  }
+}

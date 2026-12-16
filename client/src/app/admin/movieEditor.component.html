@@ -1,0 +1,96 @@
+<div class="flex flex-col gap-4">
+  <div class="flex flex-col gap-1">
+    <label for="image" class="text-sm font-semibold text-slate-700 dark:text-slate-300">
+      Image URL
+      <span class="font-normal text-slate-500 dark:text-slate-400">(no https://, e.g. bit.ly/2CLuDnP)</span>
+    </label>
+    <!-- Two-way here, unlike the checkout. These are plain fields on a plain
+         object, so [(ngModel)] writes where it is meant to. -->
+    <input
+      id="image"
+      name="image"
+      required
+      class="rounded-lg border border-slate-300 px-3 py-2 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+      [(ngModel)]="movie().image"
+    />
+  </div>
+
+  <div class="flex flex-col gap-1">
+    <label for="name" class="text-sm font-semibold text-slate-700 dark:text-slate-300">
+      Movie Name
+    </label>
+    <input
+      id="name"
+      name="name"
+      required
+      class="rounded-lg border border-slate-300 px-3 py-2 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+      [(ngModel)]="movie().name"
+    />
+  </div>
+
+  <div class="flex flex-col gap-1">
+    <label for="category" class="text-sm font-semibold text-slate-700 dark:text-slate-300">
+      Category
+    </label>
+    <input
+      id="category"
+      name="category"
+      required
+      class="rounded-lg border border-slate-300 px-3 py-2 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+      [(ngModel)]="movie().category"
+    />
+  </div>
+
+  <div class="flex flex-col gap-1">
+    <label for="studio" class="text-sm font-semibold text-slate-700 dark:text-slate-300">
+      Studio
+    </label>
+    <!-- Binds the id, not the Studio object. The course binds the object and
+         needs a compareWith to match two copies of the same row. An id is one
+         value and compares itself. -->
+    <select
+      id="studio"
+      name="studio"
+      class="rounded-lg border border-slate-300 px-3 py-2 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+      [(ngModel)]="movie().studioId"
+    >
+      <option [ngValue]="undefined">(None)</option>
+      @for (studio of studios; track studio.studioId) {
+        <option [ngValue]="studio.studioId">{{ studio.name }}</option>
+      }
+    </select>
+  </div>
+
+  <div class="flex flex-col gap-1">
+    <label for="description" class="text-sm font-semibold text-slate-700 dark:text-slate-300">
+      Description
+    </label>
+    <textarea
+      id="description"
+      name="description"
+      rows="3"
+      required
+      class="rounded-lg border border-slate-300 px-3 py-2 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+      [(ngModel)]="movie().description"
+    ></textarea>
+  </div>
+
+  <div class="flex flex-col gap-1">
+    <label for="price" class="text-sm font-semibold text-slate-700 dark:text-slate-300">
+      Price
+    </label>
+    <!-- type=number, so ngModel hands back a number. A text input would send
+         the price as a string and the server's decimal binding would reject it.
+         min=1 matches the Range on MovieData.Price. -->
+    <input
+      id="price"
+      name="price"
+      type="number"
+      min="1"
+      step="0.01"
+      required
+      class="w-40 rounded-lg border border-slate-300 px-3 py-2 tabular-nums dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+      [(ngModel)]="movie().price"
+    />
+  </div>
+</div>
