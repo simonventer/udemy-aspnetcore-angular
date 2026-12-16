@@ -1,5 +1,15 @@
-import { Injectable, computed, signal } from '@angular/core';
+import { Injectable, computed, effect, inject, signal } from '@angular/core';
 import { Movie } from './movie.model';
+import { Repository } from './repository';
+
+// One line of the cart as it travels to and from /api/session/cart. The server
+// binds the same four names in Models/CartMovieSelection.cs.
+export interface StoredSelection {
+    movieId: number;
+    name: string;
+    price: number;
+    quantity: number;
+}
 
 // One line of the cart. The course keeps quantity in a private field behind a
 // setter, so writing to it can call cart.update() and recalculate the totals.
@@ -21,6 +31,8 @@ export class MovieSelection {
 // an NgModule providers array. Standalone apps have no such module.
 @Injectable({ providedIn: 'root' })
 export class Cart {
+    private readonly repo = inject(Repository);
+
     readonly selections = signal<MovieSelection[]>([]);
 
     // The course recalculates these by hand in update(). A computed signal does
@@ -30,6 +42,48 @@ export class Cart {
 
     readonly totalPrice = computed(() =>
         this.selections().reduce((total, sel) => total + sel.price * sel.quantity(), 0));
+
+    // Nothing is saved until the stored cart has come back. Without this the
+    // effect below fires first, posts an empty array, and wipes the session the
+    // request in flight is about to read.
+    private restored = false;
+
+    constructor() {
+        this.repo.getSessionData<StoredSelection[] | null>('cart')
+            .subscribe({
+                next: stored => {
+                    if (stored) {
+                        this.selections.set(stored.map(line => new MovieSelection(
+                            line.movieId, line.name, line.price, line.quantity)));
+                    }
+                    this.restored = true;
+                },
+                error: error => {
+                    console.error(error);
+                    // Still let the shopper use the cart. It just will not survive
+                    // a reload, which beats a cart that cannot be added to.
+                    this.restored = true;
+                }
+            });
+
+        // The course saves by hand at the end of update(). An effect saves
+        // whenever the cart changes, and cannot be forgotten at a new call site.
+        effect(() => {
+            // Read the signals before the guard. A guard above them would make
+            // the first run track nothing, and the effect would never run again.
+            const lines = this.selections().map(sel => ({
+                movieId: sel.movieId,
+                name: sel.name,
+                price: sel.price,
+                quantity: sel.quantity()
+            }));
+
+            if (!this.restored) {
+                return;
+            }
+            this.repo.storeSessionData('cart', lines);
+        });
+    }
 
     addMovie(movie: Movie): void {
         // Movie's fields are all optional, so a half-built one cannot be sold.

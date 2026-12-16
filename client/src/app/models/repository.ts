@@ -1,6 +1,7 @@
 import { Movie } from "./movie.model";
 import { HttpClient } from '@angular/common/http';
 import { Injectable, signal } from '@angular/core';
+import { Observable } from 'rxjs';
 import { Filter, Pagination } from './configClasses.repository';
 import { Studio } from './studio.model';
 
@@ -174,6 +175,22 @@ export class Repository {
 				},
 				error: error => console.error(error)
 			});
+	}
+
+	// The session endpoints take whatever the caller hands them, so these two
+	// stay untyped here and the caller names the shape it expects.
+	storeSessionData(dataType: string, data: unknown) {
+		return this.http.post(`/api/session/${dataType}`, data)
+			.subscribe({
+				next: () => { },
+				error: error => console.error(error)
+			});
+	}
+
+	// Returns the Observable rather than subscribing. The caller has to know
+	// when the data landed, because it has to merge it into its own state.
+	getSessionData<T>(dataType: string): Observable<T> {
+		return this.http.get<T>(`/api/session/${dataType}`);
 	}
 
 	get filter(): Filter {
