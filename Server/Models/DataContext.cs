@@ -23,6 +23,13 @@ namespace DVDMovie.Server.Models{
                 .HasOne<Studio>(m => m.Studio)
                 .WithMany(s => s.Movies)
                 .OnDelete(DeleteBehavior.SetNull);
+
+            // Four characters, so the column cannot hold a card number. The
+            // truncation in OrderController.CreateOrder is the rule; this is the
+            // database refusing to be the place where forgetting it goes unseen.
+            modelBuilder.Entity<Payment>()
+                .Property(p => p.CardNumber)
+                .HasMaxLength(4);
         }
     }
 }

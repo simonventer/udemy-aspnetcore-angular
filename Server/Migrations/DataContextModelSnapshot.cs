@@ -15,7 +15,7 @@ partial class DataContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261216093436_Orders";
+    public override string LastMigrationId => "20261216095054_DoNotStoreCardSecrets";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -133,11 +133,8 @@ partial class DataContextModelSnapshot : ModelSnapshot
 
                 b.Property<string>("CardNumber")
                     .IsRequired()
-                    .HasColumnType("text");
-
-                b.Property<string>("CardSecurityCode")
-                    .IsRequired()
-                    .HasColumnType("text");
+                    .HasMaxLength(4)
+                    .HasColumnType("character varying(4)");
 
                 b.Property<decimal>("Total")
                     .HasColumnType("numeric");

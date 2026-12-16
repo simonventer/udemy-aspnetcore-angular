@@ -17,11 +17,12 @@ namespace DVDMovie.Server.Controllers
         [HttpGet]
         public IEnumerable<Order> GetOrders()
         {
-            // The course returns the rows as they are, so this endpoint hands
-            // out every card number and security code it has ever been sent.
-            // Nothing that reads orders needs either, so they are masked here.
-            // AsNoTracking matters: blanking a tracked entity would write the
-            // blanks back on the next SaveChanges.
+            // The stored number is already four digits, and the security code
+            // has no column at all, so nothing here is hiding a secret. The
+            // stars are presentation: callers expect a masked card number.
+            //
+            // AsNoTracking matters: adding stars to a tracked entity would write
+            // them back on the next SaveChanges.
             List<Order> orders = context.Orders
                 .AsNoTracking()
                 .Include(o => o.Movies)
@@ -31,16 +32,21 @@ namespace DVDMovie.Server.Controllers
             foreach (Order order in orders)
             {
                 order.Payment.CardNumber = MaskCardNumber(order.Payment.CardNumber);
-                order.Payment.CardSecurityCode = "";
             }
             return orders;
         }
 
-        private static string MaskCardNumber(string cardNumber)
+        // Takes the four digits that were kept and reads them back as a card.
+        private static string MaskCardNumber(string lastFourDigits)
         {
-            return cardNumber.Length <= 4
-                ? new string('*', cardNumber.Length)
-                : new string('*', cardNumber.Length - 4) + cardNumber[^4..];
+            return "****" + lastFourDigits;
+        }
+
+        // The only place a card number is cut down. Everything shorter than four
+        // digits is kept as it is, so a short test value does not become empty.
+        private static string LastFourDigits(string cardNumber)
+        {
+            return cardNumber.Length <= 4 ? cardNumber : cardNumber[^4..];
         }
 
         [HttpPost("{id}")]
@@ -86,6 +92,11 @@ namespace DVDMovie.Server.Controllers
             {
                 return BadRequest("Payment rejected");
             }
+
+            // After the payment and before the save. The security code has no
+            // column, and the card number is cut to four digits here, so the
+            // row that lands cannot be used to charge anyone.
+            order.Payment.CardNumber = LastFourDigits(order.Payment.CardNumber);
 
             context.Add(order);
             context.SaveChanges();
