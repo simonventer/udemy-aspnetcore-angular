@@ -1,0 +1,113 @@
+<div class="min-h-dvh bg-slate-50 dark:bg-slate-950">
+  <header class="bg-slate-900 px-6 py-4 dark:bg-slate-800">
+    <span class="text-xl font-semibold tracking-tight text-white">DVD Movie Store!</span>
+  </header>
+
+  <div class="mx-auto max-w-4xl p-6">
+    <h2 class="mb-6 text-center text-2xl font-semibold text-slate-900 dark:text-white">Your Cart</h2>
+
+    <!-- A table is the wrong shape on a phone, so the rows become cards below
+         sm and the header row is hidden with them. -->
+    <div
+      class="overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-slate-900/5 dark:bg-slate-900 dark:ring-white/10"
+    >
+      <table class="w-full text-sm">
+        <thead class="hidden border-b border-slate-200 sm:table-header-group dark:border-slate-800">
+          <tr class="text-left text-slate-500 dark:text-slate-400">
+            <th class="px-4 py-3 font-semibold">Quantity</th>
+            <th class="px-4 py-3 font-semibold">Movie</th>
+            <th class="px-4 py-3 text-right font-semibold">Price</th>
+            <th class="px-4 py-3 text-right font-semibold">Subtotal</th>
+            <th class="px-4 py-3"><span class="sr-only">Remove</span></th>
+          </tr>
+        </thead>
+
+        <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+          @for (sel of cart.selections(); track sel.movieId) {
+            <tr class="flex flex-wrap items-center gap-2 p-4 sm:table-row sm:p-0">
+              <td class="sm:px-4 sm:py-3">
+                <input
+                  type="number"
+                  min="0"
+                  class="w-20 rounded-lg border border-slate-300 px-2 py-1 tabular-nums dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                  [value]="sel.quantity()"
+                  (change)="setQuantity(sel, $any($event.target).value)"
+                  [attr.aria-label]="'Quantity of ' + sel.name"
+                />
+              </td>
+              <td class="flex-1 font-medium text-slate-900 sm:px-4 sm:py-3 dark:text-white">
+                {{ sel.name }}
+              </td>
+              <td class="tabular-nums text-slate-600 sm:px-4 sm:py-3 sm:text-right dark:text-slate-300">
+                {{ sel.price | currency: 'USD' }}
+              </td>
+              <td
+                class="font-semibold tabular-nums text-slate-900 sm:px-4 sm:py-3 sm:text-right dark:text-white"
+              >
+                {{ sel.price * sel.quantity() | currency: 'USD' }}
+              </td>
+              <td class="sm:px-4 sm:py-3 sm:text-right">
+                <button
+                  class="rounded-lg bg-red-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-red-700"
+                  (click)="cart.updateQuantity(sel.movieId, 0)"
+                >
+                  Remove
+                </button>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="5" class="px-4 py-8 text-center text-slate-500 dark:text-slate-400">
+                Your cart is empty
+              </td>
+            </tr>
+          }
+        </tbody>
+
+        <tfoot class="border-t border-slate-200 dark:border-slate-800">
+          <tr class="flex justify-between p-4 sm:table-row sm:p-0">
+            <td
+              colspan="3"
+              class="font-semibold text-slate-900 sm:px-4 sm:py-3 sm:text-right dark:text-white"
+            >
+              Total:
+            </td>
+            <td
+              class="font-semibold tabular-nums text-slate-900 sm:px-4 sm:py-3 sm:text-right dark:text-white"
+            >
+              {{ cart.totalPrice() | currency: 'USD' }}
+            </td>
+            <td class="hidden sm:table-cell"></td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+
+    <div class="mt-6 flex justify-center gap-3">
+      <a
+        routerLink="/store"
+        class="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700"
+      >
+        Continue Shopping
+      </a>
+
+      <!-- A disabled anchor still navigates, so an empty cart gets dead text
+           rather than a routerLink that would strand you at an empty checkout. -->
+      @if (cart.selections().length > 0) {
+        <a
+          routerLink="/checkout"
+          class="rounded-lg bg-slate-700 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800"
+        >
+          Checkout
+        </a>
+      } @else {
+        <span
+          class="cursor-not-allowed rounded-lg bg-slate-200 px-4 py-2 text-sm font-semibold text-slate-500 dark:bg-slate-800 dark:text-slate-500"
+          aria-disabled="true"
+        >
+          Checkout
+        </span>
+      }
+    </div>
+  </div>
+</div>
