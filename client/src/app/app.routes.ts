@@ -8,11 +8,26 @@ import { OrderConfirmationComponent } from './store/checkout/orderConfirmation.c
 import {
     cartNotEmpty, detailsEntered, paymentEntered, orderSubmitted
 } from './store/checkout/checkout.guards';
+import { AdminComponent } from './admin/admin.component';
+import { OverviewComponent } from './admin/overview.component';
+import { MovieAdminComponent } from './admin/movieAdmin.component';
+import { OrderAdminComponent } from './admin/orderAdmin.component';
 
 // The guards stack: each step asks for everything the steps before it needed,
 // so landing on step3 with an empty cart lands on /cart and not on a summary
 // of nothing.
 export const routes: Routes = [
+    // The admin's children render into the outlet inside AdminComponent, not
+    // the one in App. The shell stays on screen while they change.
+    {
+        path: 'admin', component: AdminComponent,
+        children: [
+            { path: 'movies', component: MovieAdminComponent },
+            { path: 'orders', component: OrderAdminComponent },
+            { path: 'overview', component: OverviewComponent },
+            { path: '', component: OverviewComponent }
+        ]
+    },
     {
         path: 'checkout/step1', component: CheckoutDetailsComponent,
         canActivate: [cartNotEmpty]

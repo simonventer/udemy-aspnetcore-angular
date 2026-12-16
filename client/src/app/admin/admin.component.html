@@ -1,0 +1,53 @@
+<div class="min-h-dvh bg-slate-50 dark:bg-slate-950">
+  <header
+    class="flex items-center justify-between gap-4 bg-sky-800 px-6 py-4 dark:bg-sky-900"
+  >
+    <span class="text-xl font-semibold tracking-tight text-white">DVD Movie Store Admin</span>
+    <a
+      routerLink="/store"
+      class="rounded-lg bg-white/10 px-3 py-2 text-sm font-semibold text-white hover:bg-white/20"
+    >
+      Back to the store
+    </a>
+  </header>
+
+  <!-- Sidebar below the page on a phone, beside it from md up. Same shape as
+       the store, so the two halves of the app read the same way. -->
+  <div class="grid grid-cols-1 items-start gap-6 p-6 md:grid-cols-12">
+    <nav class="flex flex-col gap-2 md:col-span-3" aria-label="Admin sections">
+      <!-- exact, or /admin stays highlighted on every child route. -->
+      <a
+        routerLink="/admin"
+        routerLinkActive
+        #overviewLink="routerLinkActive"
+        [routerLinkActiveOptions]="{ exact: true }"
+        class="w-full rounded-lg border px-4 py-2 text-center text-sm font-semibold"
+        [ngClass]="overviewLink.isActive ? selectedClasses : unselectedClasses"
+      >
+        Overview
+      </a>
+      <a
+        routerLink="/admin/movies"
+        routerLinkActive
+        #moviesLink="routerLinkActive"
+        class="w-full rounded-lg border px-4 py-2 text-center text-sm font-semibold"
+        [ngClass]="moviesLink.isActive ? selectedClasses : unselectedClasses"
+      >
+        Movies
+      </a>
+      <a
+        routerLink="/admin/orders"
+        routerLinkActive
+        #ordersLink="routerLinkActive"
+        class="w-full rounded-lg border px-4 py-2 text-center text-sm font-semibold"
+        [ngClass]="ordersLink.isActive ? selectedClasses : unselectedClasses"
+      >
+        Orders
+      </a>
+    </nav>
+
+    <main class="md:col-span-9">
+      <router-outlet />
+    </main>
+  </div>
+</div>
