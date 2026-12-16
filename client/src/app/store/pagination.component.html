@@ -1,1 +1,14 @@
-<h3 class="text-sm font-semibold text-slate-500 dark:text-slate-400">Placeholder: Page Controls</h3>
+@if (pages.length > 1) {
+  <nav class="flex flex-wrap justify-end gap-2" aria-label="Movie pages">
+    @for (page of pages; track page) {
+      <button
+        class="rounded-lg border px-3 py-1.5 text-sm font-semibold tabular-nums"
+        [ngClass]="page === current ? selectedClasses : unselectedClasses"
+        [attr.aria-current]="page === current ? 'page' : null"
+        (click)="changePage(page)"
+      >
+        {{ page }}
+      </button>
+    }
+  </nav>
+}

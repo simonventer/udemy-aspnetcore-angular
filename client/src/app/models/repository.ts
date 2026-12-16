@@ -1,7 +1,7 @@
 import { Movie } from "./movie.model";
 import { HttpClient } from '@angular/common/http';
 import { Injectable, signal } from '@angular/core';
-import { Filter } from './configClasses.repository';
+import { Filter, Pagination } from './configClasses.repository';
 import { Studio } from './studio.model';
 
 const moviesUrl = '/api/movies';
@@ -23,7 +23,9 @@ export class Repository {
 	public readonly movies = signal<Movie[] | undefined>(undefined);
 	public readonly studios = signal<Studio[] | undefined>(undefined);
 	public readonly categories = signal<string[] | undefined>(undefined);
+
 	private filterObject = new Filter();
+	private paginationObject = new Pagination();
 
 	constructor(private http: HttpClient) {
 		//this.filter.category = "drama";
@@ -57,6 +59,8 @@ export class Repository {
 				next: result => {
 					this.movies.set(result.data);
 					this.categories.set(result.categories);
+					// A new filter can leave fewer pages than the one you were on.
+					this.pagination.currentPage.set(1);
 				},
 				error: error => console.error(error)
 			});
@@ -174,5 +178,9 @@ export class Repository {
 
 	get filter(): Filter {
 		return this.filterObject;
+	}
+
+	get pagination(): Pagination {
+		return this.paginationObject;
 	}
 }

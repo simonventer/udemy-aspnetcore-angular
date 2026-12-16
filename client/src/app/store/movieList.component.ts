@@ -12,10 +12,19 @@ import { Movie } from '../models/movie.model';
 export class MovieListComponent {
     constructor(private repo: Repository) { }
 
-    // movies is a signal, so it has to be called. Undefined until the first
-    // response lands, which is the @else branch the template draws.
+    // movies is a signal, so it has to be called. repo.movies on its own is
+    // the function: never null, and its length is 0, so the list stayed empty.
     get movies(): Movie[] | undefined {
-        return this.repo.movies();
+        const all = this.repo.movies();
+        if (all === undefined) {
+            // Still loading. An empty array would say "no movies found".
+            return undefined;
+        }
+
+        const perPage = this.repo.pagination.moviesPerPage();
+        const pageIndex = (this.repo.pagination.currentPage() - 1) * perPage;
+
+        return all.slice(pageIndex, pageIndex + perPage);
     }
 
     // The cart does not exist yet. The next lecture adds the service this
