@@ -2,11 +2,15 @@ import { Movie } from "./movie.model";
 import { HttpClient } from '@angular/common/http';
 import { Injectable, signal } from '@angular/core';
 import { Observable } from 'rxjs';
+// Type-only. Order injects Repository, so importing it for real would make the
+// two modules load each other and one of them would be undefined at runtime.
+import type { Order, OrderConfirmation, StoredOrder } from './order.model';
 import { Filter, Pagination } from './configClasses.repository';
 import { Studio } from './studio.model';
 
 const moviesUrl = '/api/movies';
 const studiosUrl = '/api/studios';
+const ordersUrl = '/api/orders';
 
 // The shape CreateMetadata returns on the server. Keep the names in step with
 // the anonymous object in MovieController.CreateMetadata.
@@ -24,6 +28,7 @@ export class Repository {
 	public readonly movies = signal<Movie[] | undefined>(undefined);
 	public readonly studios = signal<Studio[] | undefined>(undefined);
 	public readonly categories = signal<string[] | undefined>(undefined);
+	public readonly orders = signal<StoredOrder[]>([]);
 
 	private filterObject = new Filter();
 	private paginationObject = new Pagination();
@@ -191,6 +196,45 @@ export class Repository {
 	// when the data landed, because it has to merge it into its own state.
 	getSessionData<T>(dataType: string): Observable<T> {
 		return this.http.get<T>(`/api/session/${dataType}`);
+	}
+
+	getOrders() {
+		this.http.get<StoredOrder[]>(ordersUrl)
+			.subscribe({
+				next: result => this.orders.set(result),
+				error: error => console.error(error)
+			});
+	}
+
+	createOrder(order: Order) {
+		// Prices are left out on purpose. The server reads them from its own
+		// data, so an edited price in the browser changes nothing.
+		this.http.post<OrderConfirmation>(ordersUrl, {
+			name: order.name(),
+			address: order.address(),
+			payment: {
+				cardNumber: order.payment.cardNumber(),
+				cardExpiry: order.payment.cardExpiry(),
+				cardSecurityCode: order.payment.cardSecurityCode()
+			},
+			movies: order.movies()
+		}).subscribe({
+			next: result => {
+				// The confirmation is read off the order after clear(), so it is
+				// set last. clear() empties the cart as well.
+				order.clear();
+				order.confirmation.set(result);
+			},
+			error: error => console.error(error)
+		});
+	}
+
+	shipOrder(orderId: number) {
+		this.http.post(`${ordersUrl}/${orderId}`, null)
+			.subscribe({
+				next: () => this.getOrders(),
+				error: error => console.error(error)
+			});
 	}
 
 	get filter(): Filter {

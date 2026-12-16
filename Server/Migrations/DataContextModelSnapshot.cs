@@ -15,7 +15,7 @@ partial class DataContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261215090909_ChangeDeleteBehaviour";
+    public override string LastMigrationId => "20261216093436_Orders";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -25,6 +25,30 @@ partial class DataContextModelSnapshot : ModelSnapshot
             .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
         NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
+
+        modelBuilder.Entity("DVDMovie.Server.Models.CartLine", b =>
+            {
+                var cartLineId = b.Property<long>("CartLineId")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(cartLineId);
+
+                b.Property<long>("MovieId")
+                    .HasColumnType("bigint");
+
+                b.Property<long?>("OrderId")
+                    .HasColumnType("bigint");
+
+                b.Property<int>("Quantity")
+                    .HasColumnType("integer");
+
+                b.HasKey("CartLineId");
+
+                b.HasIndex("OrderId");
+
+                b.ToTable("CartLine");
+            });
 
         modelBuilder.Entity("DVDMovie.Server.Models.Movie", b =>
             {
@@ -61,6 +85,66 @@ partial class DataContextModelSnapshot : ModelSnapshot
                 b.HasIndex("StudioId");
 
                 b.ToTable("Movies");
+            });
+
+        modelBuilder.Entity("DVDMovie.Server.Models.Order", b =>
+            {
+                var orderId = b.Property<long>("OrderId")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(orderId);
+
+                b.Property<string>("Address")
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                b.Property<long>("PaymentId")
+                    .HasColumnType("bigint");
+
+                b.Property<bool>("Shipped")
+                    .HasColumnType("boolean");
+
+                b.HasKey("OrderId");
+
+                b.HasIndex("PaymentId");
+
+                b.ToTable("Orders");
+            });
+
+        modelBuilder.Entity("DVDMovie.Server.Models.Payment", b =>
+            {
+                var paymentId = b.Property<long>("PaymentId")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(paymentId);
+
+                b.Property<string>("AuthCode")
+                    .HasColumnType("text");
+
+                b.Property<string>("CardExpiry")
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                b.Property<string>("CardNumber")
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                b.Property<string>("CardSecurityCode")
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                b.Property<decimal>("Total")
+                    .HasColumnType("numeric");
+
+                b.HasKey("PaymentId");
+
+                b.ToTable("Payment");
             });
 
         modelBuilder.Entity("DVDMovie.Server.Models.Rating", b =>
@@ -109,6 +193,13 @@ partial class DataContextModelSnapshot : ModelSnapshot
                 b.ToTable("Studios");
             });
 
+        modelBuilder.Entity("DVDMovie.Server.Models.CartLine", b =>
+            {
+                b.HasOne("DVDMovie.Server.Models.Order", null)
+                    .WithMany("Movies")
+                    .HasForeignKey("OrderId");
+            });
+
         modelBuilder.Entity("DVDMovie.Server.Models.Movie", b =>
             {
                 b.HasOne("DVDMovie.Server.Models.Studio", "Studio")
@@ -117,6 +208,17 @@ partial class DataContextModelSnapshot : ModelSnapshot
                     .OnDelete(DeleteBehavior.SetNull);
 
                 b.Navigation("Studio");
+            });
+
+        modelBuilder.Entity("DVDMovie.Server.Models.Order", b =>
+            {
+                b.HasOne("DVDMovie.Server.Models.Payment", "Payment")
+                    .WithMany()
+                    .HasForeignKey("PaymentId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Payment");
             });
 
         modelBuilder.Entity("DVDMovie.Server.Models.Rating", b =>
@@ -133,6 +235,11 @@ partial class DataContextModelSnapshot : ModelSnapshot
         modelBuilder.Entity("DVDMovie.Server.Models.Movie", b =>
             {
                 b.Navigation("Ratings");
+            });
+
+        modelBuilder.Entity("DVDMovie.Server.Models.Order", b =>
+            {
+                b.Navigation("Movies");
             });
 
         modelBuilder.Entity("DVDMovie.Server.Models.Studio", b =>
