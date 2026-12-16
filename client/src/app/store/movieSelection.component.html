@@ -1,0 +1,17 @@
+<div class="min-h-dvh bg-slate-50 dark:bg-slate-950">
+  <header class="flex items-center justify-between gap-4 bg-slate-900 px-6 py-4 dark:bg-slate-800">
+    <span class="text-xl font-semibold tracking-tight text-white">DVD Movie Store!</span>
+    <store-cartsummary></store-cartsummary>
+  </header>
+
+  <!-- Sidebar below the list on a phone, beside it from md up. -->
+  <div class="grid grid-cols-1 items-start gap-6 p-6 md:grid-cols-12">
+    <aside class="md:col-span-3">
+      <store-category-filter></store-category-filter>
+    </aside>
+    <main class="flex flex-col gap-4 md:col-span-9">
+      <store-movie-list></store-movie-list>
+      <store-pagination></store-pagination>
+    </main>
+  </div>
+</div>

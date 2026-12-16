@@ -1,1 +1,46 @@
-<h3>Placeholder: Movie List</h3>
+@if (movies; as list) {
+  <div class="flex flex-col gap-4">
+    @for (movie of list; track movie.movieId) {
+      <article
+        class="overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-slate-900/5 dark:bg-slate-900 dark:ring-white/10"
+      >
+        <header
+          class="flex items-center gap-4 border-b border-slate-200 px-4 py-3 dark:border-slate-800"
+        >
+          <img
+            src="https://{{ movie.image }}"
+            alt=""
+            width="70"
+            class="h-auto w-[70px] shrink-0 rounded"
+          />
+          <h4 class="min-w-0 flex-1 text-lg font-semibold text-slate-900 dark:text-white">
+            {{ movie.name }}
+          </h4>
+          <span
+            class="shrink-0 rounded-full bg-blue-500 px-3 py-1 text-sm font-bold tabular-nums text-white"
+          >
+            {{ movie.price | currency: 'USD' }}
+          </span>
+        </header>
+
+        <div class="flex items-start gap-4 px-4 py-3">
+          <p class="min-w-0 flex-1 text-sm text-slate-700 dark:text-slate-300">
+            {{ movie.description }}
+          </p>
+          <button
+            class="shrink-0 rounded-full bg-green-600 px-4 py-2 text-sm font-bold text-white hover:bg-green-700 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-600 dark:disabled:bg-slate-700 dark:disabled:text-slate-400"
+            disabled
+            title="The cart arrives in the next lecture"
+            (click)="addToCart(movie)"
+          >
+            Add to Cart
+          </button>
+        </div>
+      </article>
+    } @empty {
+      <h4 class="text-slate-500 dark:text-slate-400">No movies found.</h4>
+    }
+  </div>
+} @else {
+  <h4 class="text-slate-500 dark:text-slate-400" aria-busy="true">Waiting for data...</h4>
+}

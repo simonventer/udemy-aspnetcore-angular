@@ -3,13 +3,12 @@ import { RouterOutlet } from '@angular/router';
 import { Repository } from './models/repository';
 import { Movie } from './models/movie.model';
 import { Studio } from './models/studio.model';
-import { CategoryFilterComponent } from './structure/categoryFilter.component';
 
 @Component({
   // Standalone components are not global. A child used in app.html has to be
-  // listed here, or its tag is just an unknown element. The table and the
-  // detail view are reached through the router now, so they are not listed.
-  imports: [RouterOutlet, CategoryFilterComponent],
+  // listed here, or its tag is just an unknown element. Everything on screen
+  // is reached through the router now, so only the outlet is listed.
+  imports: [RouterOutlet],
   selector: 'app-root',
   styleUrl: './app.css',
   templateUrl: './app.html',
