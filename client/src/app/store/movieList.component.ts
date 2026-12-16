@@ -1,7 +1,8 @@
 import { CurrencyPipe } from '@angular/common';
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { Repository } from '../models/repository';
 import { Movie } from '../models/movie.model';
+import { Cart } from '../models/cart.model';
 import { RatingsComponent } from './ratings.component';
 
 @Component({
@@ -11,6 +12,8 @@ import { RatingsComponent } from './ratings.component';
 })
 
 export class MovieListComponent {
+    private readonly cart = inject(Cart);
+
     constructor(private repo: Repository) { }
 
     // movies is a signal, so it has to be called. repo.movies on its own is
@@ -28,8 +31,7 @@ export class MovieListComponent {
         return all.slice(pageIndex, pageIndex + perPage);
     }
 
-    // The cart does not exist yet. The next lecture adds the service this
-    // calls. Until then the button is wired but deliberately does nothing.
     addToCart(movie: Movie): void {
+        this.cart.addMovie(movie);
     }
 }
