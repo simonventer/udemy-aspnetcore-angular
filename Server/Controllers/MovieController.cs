@@ -53,7 +53,7 @@ namespace DVDMovie.Server.Controllers
         [HttpGet]
         // Nullable, so they stay optional. A non-nullable string parameter is
         // treated as required and a missing one is a 400.
-        public IEnumerable<Movie> GetMovies(string? category, string? search, bool related = false)
+        public IActionResult GetMovies(string? category, string? search, bool related = false, bool metadata = false)
         {
             IQueryable<Movie> query = context.Movies;
             if (!string.IsNullOrEmpty(category))
@@ -82,12 +82,23 @@ namespace DVDMovie.Server.Controllers
                         m.Ratings.ForEach(r => r.Movie = null);
                     }
                 });
-                return data;
+                return metadata ? CreateMetadata(data) : Ok(data);
             }
             else
             {
-                return query;
+                return metadata ? CreateMetadata(query) : Ok(query);
             }
+        }
+        // The category list comes from every movie, not from the filtered query.
+        // Filtering it would remove the buttons needed to get back.
+        private IActionResult CreateMetadata(IEnumerable<Movie> movies)
+        {
+            return Ok(new
+            {
+                data = movies,
+                categories = context.Movies.Select(m => m.Category)
+                    .Distinct().OrderBy(c => c).ToList()
+            });
         }
 
         [HttpPost]

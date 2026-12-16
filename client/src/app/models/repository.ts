@@ -7,6 +7,13 @@ import { Studio } from './studio.model';
 const moviesUrl = '/api/movies';
 const studiosUrl = '/api/studios';
 
+// The shape CreateMetadata returns on the server. Keep the names in step with
+// the anonymous object in MovieController.CreateMetadata.
+interface MovieMetadata {
+	data: Movie[];
+	categories: string[];
+}
+
 @Injectable({ providedIn: 'root' })
 export class Repository {
 
@@ -15,6 +22,7 @@ export class Repository {
 	public readonly movie = signal<Movie | undefined>(undefined);
 	public readonly movies = signal<Movie[] | undefined>(undefined);
 	public readonly studios = signal<Studio[] | undefined>(undefined);
+	public readonly categories = signal<string[] | undefined>(undefined);
 	private filterObject = new Filter();
 
 	constructor(private http: HttpClient) {
@@ -41,9 +49,15 @@ export class Repository {
 			url += `&search=${this.filter.search}`;
 		}
 
-		this.http.get<Movie[]>(url)
+		// metadata=true wraps the movies and adds the category list, so the
+		// filter buttons arrive with the data instead of needing a second call.
+		url += `&metadata=true`;
+		this.http.get<MovieMetadata>(url)
 			.subscribe({
-				next: result => this.movies.set(result),
+				next: result => {
+					this.movies.set(result.data);
+					this.categories.set(result.categories);
+				},
 				error: error => console.error(error)
 			});
 	}
