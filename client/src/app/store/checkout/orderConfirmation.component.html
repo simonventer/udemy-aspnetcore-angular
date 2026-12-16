@@ -1,0 +1,52 @@
+<div class="min-h-dvh bg-slate-50 dark:bg-slate-950">
+  <header class="bg-slate-900 px-6 py-4 dark:bg-slate-800">
+    <span class="text-xl font-semibold tracking-tight text-white">DVD Movie Store!</span>
+  </header>
+
+  <div class="mx-auto max-w-xl p-6">
+    @if (order.confirmation(); as confirmation) {
+      <h2 class="mb-6 text-center text-2xl font-semibold text-slate-900 dark:text-white">
+        Order Confirmation
+      </h2>
+
+      <dl
+        class="divide-y divide-slate-200 rounded-xl bg-white shadow-sm ring-1 ring-slate-900/5 dark:divide-slate-800 dark:bg-slate-900 dark:ring-white/10"
+      >
+        <div class="flex justify-between gap-4 px-6 py-3">
+          <dt class="font-semibold text-slate-700 dark:text-slate-300">Order</dt>
+          <dd class="text-right tabular-nums text-slate-900 dark:text-white">
+            {{ confirmation.orderId }}
+          </dd>
+        </div>
+        <div class="flex justify-between gap-4 px-6 py-3">
+          <dt class="font-semibold text-slate-700 dark:text-slate-300">Price</dt>
+          <dd class="text-right font-semibold tabular-nums text-slate-900 dark:text-white">
+            {{ confirmation.amount | currency: 'USD' }}
+          </dd>
+        </div>
+        <div class="flex justify-between gap-4 px-6 py-3">
+          <dt class="font-semibold text-slate-700 dark:text-slate-300">Payment Code</dt>
+          <dd class="text-right tabular-nums text-slate-900 dark:text-white">
+            {{ confirmation.authCode }}
+          </dd>
+        </div>
+      </dl>
+
+      <div class="mt-6 flex justify-center">
+        <a
+          routerLink="/"
+          class="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700"
+        >
+          Done
+        </a>
+      </div>
+    } @else {
+      <h2
+        class="text-center text-2xl font-semibold text-slate-900 dark:text-white"
+        aria-busy="true"
+      >
+        Submitting order...
+      </h2>
+    }
+  </div>
+</div>

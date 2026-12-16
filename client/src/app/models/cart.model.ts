@@ -48,6 +48,13 @@ export class Cart {
     // request in flight is about to read.
     private restored = false;
 
+    // Resolves once the stored cart has landed, whether it had anything in it
+    // or not. The checkout route guards wait on this. Without it, reloading a
+    // checkout page reads an empty cart and bounces the shopper back to /cart
+    // a moment before their real cart arrives.
+    private resolveReady!: () => void;
+    readonly ready = new Promise<void>(resolve => { this.resolveReady = resolve; });
+
     constructor() {
         this.repo.getSessionData<StoredSelection[] | null>('cart')
             .subscribe({
@@ -57,12 +64,14 @@ export class Cart {
                             line.movieId, line.name, line.price, line.quantity)));
                     }
                     this.restored = true;
+                    this.resolveReady();
                 },
                 error: error => {
                     console.error(error);
                     // Still let the shopper use the cart. It just will not survive
                     // a reload, which beats a cart that cannot be added to.
                     this.restored = true;
+                    this.resolveReady();
                 }
             });
 
