@@ -1,0 +1,103 @@
+<div class="min-h-dvh bg-slate-50 dark:bg-slate-950">
+  <header class="bg-slate-900 px-6 py-4 dark:bg-slate-800">
+    <span class="text-xl font-semibold tracking-tight text-white">DVD Movie Store!</span>
+  </header>
+
+  <div class="mx-auto max-w-xl p-6">
+    <h2 class="mb-6 text-center text-2xl font-semibold text-slate-900 dark:text-white">
+      Step 2: Payment
+    </h2>
+
+    <form
+      novalidate
+      #paymentForm="ngForm"
+      class="flex flex-col gap-4 rounded-xl bg-white p-6 shadow-sm ring-1 ring-slate-900/5 dark:bg-slate-900 dark:ring-white/10"
+    >
+      <div class="flex flex-col gap-1">
+        <label for="cardNumber" class="text-sm font-semibold text-slate-700 dark:text-slate-300">
+          Card Number
+        </label>
+        <input
+          id="cardNumber"
+          name="cardNumber"
+          #cardNumber="ngModel"
+          required
+          inputmode="numeric"
+          autocomplete="cc-number"
+          class="rounded-lg border border-slate-300 px-3 py-2 tabular-nums dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+          [ngModel]="order.payment.cardNumber()"
+          (ngModelChange)="order.payment.cardNumber.set($event)"
+        />
+        @if (cardNumber.invalid && cardNumber.dirty) {
+          <span class="text-sm text-red-600 dark:text-red-400">Please enter your card number</span>
+        }
+      </div>
+
+      <div class="flex flex-col gap-1">
+        <label for="cardExpiry" class="text-sm font-semibold text-slate-700 dark:text-slate-300">
+          Card Expiry
+        </label>
+        <input
+          id="cardExpiry"
+          name="cardExpiry"
+          #cardExpiry="ngModel"
+          required
+          placeholder="MM/YY"
+          autocomplete="cc-exp"
+          class="rounded-lg border border-slate-300 px-3 py-2 tabular-nums dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+          [ngModel]="order.payment.cardExpiry()"
+          (ngModelChange)="order.payment.cardExpiry.set($event)"
+        />
+        @if (cardExpiry.invalid && cardExpiry.dirty) {
+          <span class="text-sm text-red-600 dark:text-red-400">Please enter your card expiry</span>
+        }
+      </div>
+
+      <div class="flex flex-col gap-1">
+        <label for="cardCode" class="text-sm font-semibold text-slate-700 dark:text-slate-300">
+          Security Code
+        </label>
+        <!-- Kept as text on purpose. A number input drops a leading zero, and
+             042 is a real security code. -->
+        <input
+          id="cardCode"
+          name="cardCode"
+          #cardCode="ngModel"
+          required
+          inputmode="numeric"
+          autocomplete="cc-csc"
+          class="w-28 rounded-lg border border-slate-300 px-3 py-2 tabular-nums dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+          [ngModel]="order.payment.cardSecurityCode()"
+          (ngModelChange)="order.payment.cardSecurityCode.set($event)"
+        />
+        @if (cardCode.invalid && cardCode.dirty) {
+          <span class="text-sm text-red-600 dark:text-red-400">Please enter your security code</span>
+        }
+      </div>
+
+      <div class="flex justify-center gap-3 pt-2">
+        <a
+          routerLink="/checkout/step1"
+          class="rounded-lg border border-blue-600 px-4 py-2 text-sm font-semibold text-blue-600 hover:bg-blue-50 dark:hover:bg-slate-800"
+        >
+          Back
+        </a>
+        @if (paymentForm.valid) {
+          <a
+            routerLink="/checkout/step3"
+            class="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700"
+          >
+            Next
+          </a>
+        } @else {
+          <span
+            class="cursor-not-allowed rounded-lg bg-slate-200 px-4 py-2 text-sm font-semibold text-slate-500 dark:bg-slate-800 dark:text-slate-500"
+            aria-disabled="true"
+          >
+            Next
+          </span>
+        }
+      </div>
+    </form>
+  </div>
+</div>
