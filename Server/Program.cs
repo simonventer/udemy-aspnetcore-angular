@@ -26,6 +26,24 @@ builder.Services.AddDbContext<DataContext>(opts =>
 // left it out because it was built for minimal APIs - the app.MapGet style below.
 builder.Services.AddControllers();
 
+// ---- sessions, so the cart survives a page reload ----
+// The course calls AddDistributedSqlServerCache and points it at a SessionData
+// table. Postgres has no equivalent in the box, so this keeps the session data
+// in the server's own memory. The difference that matters: restart the API and
+// every cart is gone. A real deployment needs a shared store, because a second
+// server would not see the first one's memory.
+builder.Services.AddDistributedMemoryCache();
+
+builder.Services.AddSession(options =>
+{
+    options.Cookie.Name = "DVDMovie.Session";
+    options.IdleTimeout = TimeSpan.FromHours(48);
+    // The course sets HttpOnly to false so client-side script can read the
+    // cookie. Nothing here needs that, and leaving it readable hands the
+    // session id to any script on the page.
+    options.Cookie.HttpOnly = true;
+});
+
 var app = builder.Build();
 
 // ---- was: Startup.Configure(IApplicationBuilder app, IHostingEnvironment env) ----
@@ -38,6 +56,10 @@ if (app.Environment.IsDevelopment())
 
 app.UseDefaultFiles();
 app.UseStaticFiles();
+
+// Has to come before MapControllers. Middleware runs in the order it is added,
+// and a controller that reads HttpContext.Session before this line throws.
+app.UseSession();
 // Reads the [Route] and [HttpGet] attributes on your controllers and turns them
 // into real URLs. [Route("api/[controller]")] + [HttpGet("[action]")] becomes
 // /api/SampleData/GetMovie. Without this the controller compiles but is never called.
